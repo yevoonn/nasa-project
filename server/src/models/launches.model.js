@@ -20,8 +20,9 @@ const launch = {
 
 saveLaunch(launch);
 
-async function loadLaunchData() {
+async function populateLaunches() {
   console.log("Downloading launch data...");
+
   const response = await axios.get(process.env.SPACEX_API_URL);
 
   const launchDocs = response.data.docs;
@@ -41,11 +42,31 @@ async function loadLaunchData() {
     };
 
     console.log(`${launch.flightNumber} ${launch.mission}`);
+
+    // TODO: populate launches collection...
   }
 }
 
+async function loadLaunchData() {
+  const firstLaunch = await findLaunch({
+    flightNumber: 1,
+    rocket: "Falcon 1",
+    mission: "FalconSat",
+  });
+
+  if (firstLaunch) {
+    console.log("Launch data already loaded!");
+  } else {
+    await populateLaunches();
+  }
+}
+
+async function findLaunch(filter) {
+  return await launchesDatabase.findOne(filter);
+}
+
 async function existLaunchWithId(launchId) {
-  return await launchesDatabase.find({
+  return await findLaunch({
     flightNumber: launchId,
   });
 }
