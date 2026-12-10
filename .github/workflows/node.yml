@@ -8,11 +8,11 @@ jobs:
   build:
     env:
       CI: true
-      MONGO_URL: mongodb://localhost/nasa
+      MONGO_URL: mongodb://127.0.0.1:27017/nasa
     strategy:
       matrix:
         node-version: [20.x, 24.x]
-        mongodb-version: ["4.4"]
+        mongodb-version: ["7.0"]
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -27,6 +27,12 @@ jobs:
         uses: supercharge/mongodb-github-action@1.12.1
         with:
           mongodb-version: ${{ matrix.mongodb-version }}
+
+      - name: Debug Mongo
+        run: |
+          docker ps
+          echo "MONGO_URL=$MONGO_URL"
+          nc -zv 127.0.0.1 27017
 
       - name: Install dependencies
         run: npm install
