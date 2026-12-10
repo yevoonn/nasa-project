@@ -28,6 +28,12 @@ jobs:
         with:
           mongodb-version: ${{ matrix.mongodb-version }}
 
+      - name: Debug Mongo
+        run: |
+          docker ps
+          echo "MONGO_URL=$MONGO_URL"
+          nc -zv 127.0.0.1 27017
+
       - name: Install dependencies
         run: npm install
 
